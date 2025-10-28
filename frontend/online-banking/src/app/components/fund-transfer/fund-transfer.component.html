@@ -1,0 +1,153 @@
+<div class="container mt-5 fund-transfer-container">
+  <!-- Page Title -->
+  <h2 class="text-center mb-4 fw-bold page-title">💸 Fund Transfer</h2>
+
+  <!-- Action Buttons -->
+  <div class="d-flex justify-content-center gap-3 mb-4">
+    <button class="btn btn-primary action-btn" (click)="toggleTransferForm()">Make a Transfer</button>
+    <button class="btn btn-outline-primary action-btn" (click)="toggleHistoryTable()">View History</button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="errorMessage" class="alert alert-danger text-center rounded-3 shadow-sm">
+    {{ errorMessage }}
+  </div>
+  <div *ngIf="successMessage" class="alert alert-success text-center rounded-3 shadow-sm">
+    {{ successMessage }}
+  </div>
+
+  <!-- Transfer Form Card -->
+  <div *ngIf="showTransferForm" class="card p-4 shadow transfer-card">
+    <h4 class="mb-3 fw-semibold text-primary">Transfer Details</h4>
+
+    <!-- From Account ID -->
+    <div class="mb-3">
+      <label for="fromAccountId" class="form-label fw-semibold">From Account ID</label>
+      <input
+        id="fromAccountId"
+        type="text"
+        class="form-control"
+        [value]="transferData.fromAccountId"
+        readonly
+      />
+    </div>
+
+    <!-- To Account ID -->
+    <div class="mb-3">
+      <label for="toAccountId" class="form-label fw-semibold">To Account ID</label>
+      <input
+        id="toAccountId"
+        type="number"
+        class="form-control"
+        [(ngModel)]="transferData.toAccountId"
+        name="toAccountId"
+        placeholder="Enter recipient account ID"
+        required
+      />
+    </div>
+
+    <!-- Amount -->
+    <div class="mb-3">
+      <label for="amount" class="form-label fw-semibold">Amount</label>
+      <input
+        id="amount"
+        type="number"
+        class="form-control"
+        [(ngModel)]="transferData.amount"
+        name="amount"
+        placeholder="Enter amount to transfer"
+        required
+      />
+    </div>
+
+    <!-- Transfer Mode -->
+    <div class="mb-3">
+      <label for="transferMode" class="form-label fw-semibold">Transfer Mode</label>
+      <select
+        id="transferMode"
+        class="form-select"
+        [(ngModel)]="transferData.transferMode"
+        name="transferMode"
+        required
+      >
+        <option value="">Select Mode</option>
+        <option value="NEFT">NEFT</option>
+        <option value="UPI">UPI</option>
+      </select>
+    </div>
+
+    <!-- Transaction Password -->
+    <div class="mb-3">
+      <label for="transactionPassword" class="form-label fw-semibold">Transaction Password</label>
+      <input
+        id="transactionPassword"
+        type="password"
+        class="form-control"
+        [(ngModel)]="transferData.transactionPassword"
+        name="transactionPassword"
+        placeholder="Enter transaction password"
+        required
+      />
+    </div>
+
+    <!-- Remarks -->
+    <div class="mb-3">
+      <label for="remarks" class="form-label fw-semibold">Remarks</label>
+      <input
+        id="remarks"
+        type="text"
+        class="form-control"
+        [(ngModel)]="transferData.remarks"
+        name="remarks"
+        placeholder="Enter remarks (optional)"
+      />
+    </div>
+
+    <!-- Submit Button -->
+    <button class="btn btn-success w-100 fw-semibold transfer-btn" (click)="makeTransfer()">💰 Transfer</button>
+  </div>
+
+  <!-- Transaction History Table -->
+  <div *ngIf="showHistoryTable" class="card shadow-sm mt-5 p-4 history-card">
+    <h4 class="fw-semibold mb-3 text-primary">📜 Transaction History</h4>
+
+    <table class="table table-hover table-borderless" *ngIf="historyData.length > 0">
+      <thead>
+        <tr>
+          <th>Transfer ID</th>
+          <th>From Account</th>
+          <th>To Account</th>
+          <th>Amount</th>
+          <th>Mode</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tx of historyData">
+          <td>{{ tx.transferId }}</td>
+          <td>{{ tx.fromAccountId }}</td>
+          <td>{{ tx.toAccountId }}</td>
+          <td>{{ tx.amount | currency:'INR' }}</td>
+          <td>{{ tx.transferMode }}</td>
+          <td>
+            <span [ngClass]="{
+              'badge bg-success': tx.status === 'SUCCESS',
+              'badge bg-danger': tx.status === 'FAILED',
+              'badge bg-warning text-dark': tx.status === 'PENDING'
+            }">
+              {{ tx.status }}
+            </span>
+          </td>
+          <td>{{ tx.remarks }}</td>
+          <td>{{ tx.transferDate | date:'short' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="historyData.length === 0 && !errorMessage" class="text-center text-muted">
+      No transactions yet.
+    </div>
+  </div>
+</div>
